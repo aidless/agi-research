@@ -27,4 +27,5 @@ matplotlib>=3.11.2; python_version >= "3.11"
 pypandoc-binary  # for pandoc, used to build the paper PDFs
 
 # Pre-registered analysis (the data audit script)
-scipy>=1.10
+scipy>=1.10; python_version < "3.12"
+scipy>=1.18.1; python_version >= "3.12"

@@ -18,7 +18,8 @@ pettingzoo==1.24.3
 gymnasium==1.4.0
 
 # H10 (LLM self-monitoring)
-transformers>=4.30,<5
+transformers>=4.30,<5; python_version < "3.11"
+transformers>=5.27.1,<6; python_version >= "3.11"
 
 # Paper / figure generation
 matplotlib>=3.5; python_version < "3.11"

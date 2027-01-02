@@ -22,8 +22,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-LOGS = Path(r"E:\agi-research")
-PAPERS = LOGS / "papers"
+PAPERS = Path(__file__).resolve().parent
 PAPERS.mkdir(exist_ok=True)
 
 # Honest colors: muted, no celebration
@@ -43,7 +42,8 @@ def fig1_y13_boxplot():
     # We'll show Y1.3 distribution vs PPO mean +/- std
     fig, ax = plt.subplots(figsize=(6, 4))
     bp = ax.boxplot([y13_seeds], positions=[1], widths=0.5,
-                     patch_artist=True, labels=["Y1.3 (n=15)"])
+                     patch_artist=True)
+    ax.set_xticks([1], labels=["Y1.3 (n=15)"])
     for patch in bp["boxes"]:
         patch.set_facecolor(COLOR_Y13)
         patch.set_alpha(0.7)

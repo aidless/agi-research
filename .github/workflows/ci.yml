@@ -7,13 +7,20 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   audit:
+    timeout-minutes: 30
     name: Data audit
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.11'
       - name: Install Python dependencies for the audit
@@ -25,6 +32,7 @@ jobs:
           python experiments_log/_data_audit.py
 
   build-y1:
+    timeout-minutes: 30
     name: Build Y1 paper PDF
     runs-on: ubuntu-latest
     needs: audit
@@ -37,8 +45,8 @@ jobs:
     # until they are fixed. The data audit stays on every push.
     if: github.event_name == 'workflow_dispatch'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.11'
       - name: Install TeX Live and pandoc
@@ -73,6 +81,7 @@ jobs:
           pdflatex -interaction=nonstopmode -halt-on-error y1_9hypothesis_framework.tex
 
   build-y3:
+    timeout-minutes: 30
     name: Build Y3 paper PDF
     runs-on: ubuntu-latest
     needs: audit
@@ -85,7 +94,7 @@ jobs:
     # until they are fixed. The data audit stays on every push.
     if: github.event_name == 'workflow_dispatch'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Install TeX Live and pandoc
         run: |
           sudo apt-get update
@@ -98,6 +107,7 @@ jobs:
           pdflatex -interaction=nonstopmode -halt-on-error monitor_signal_vs_dlr_6pathway.tex
 
   build-y4:
+    timeout-minutes: 30
     name: Build Y4 paper PDF
     runs-on: ubuntu-latest
     needs: audit
@@ -110,7 +120,7 @@ jobs:
     # until they are fixed. The data audit stays on every push.
     if: github.event_name == 'workflow_dispatch'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Install TeX Live and pandoc
         run: |
           sudo apt-get update
@@ -126,6 +136,7 @@ jobs:
           pdflatex -interaction=nonstopmode -halt-on-error project_g_v0_5_h10_paper.tex
 
   build-y5:
+    timeout-minutes: 30
     name: Build Y5 paper PDF
     runs-on: ubuntu-latest
     needs: audit
@@ -138,7 +149,7 @@ jobs:
     # until they are fixed. The data audit stays on every push.
     if: github.event_name == 'workflow_dispatch'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Install TeX Live and pandoc
         run: |
           sudo apt-get update
@@ -151,12 +162,13 @@ jobs:
           pdflatex -interaction=nonstopmode -halt-on-error y5_monitor_transfer_synthesis.tex
 
   build-thesis:
+    timeout-minutes: 30
     # This one is green on every push, so it stays on the push path.
     name: Build thesis PDF
     runs-on: ubuntu-latest
     needs: audit
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Install TeX Live and pandoc
         run: |
           sudo apt-get update
@@ -167,13 +179,14 @@ jobs:
           pdflatex -interaction=nonstopmode -halt-on-error thesis_draft_v2.0.tex
 
   mutation-control:
+    timeout-minutes: 30
     name: The data-audit gate can fail
     runs-on: ubuntu-latest
     # No `needs`: this has to run whether or not the audit passed.
     if: always()
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.12"
       - name: Install dependencies
@@ -242,6 +255,7 @@ jobs:
           echo "OK: the gate rejected the missing document"
 
   secret-scan:
+    timeout-minutes: 30
     # Full history: a key leaked in an old commit is still a live key. The CLI is
     # used rather than gitleaks-action, which needs GITHUB_TOKEN to scan pull
     # requests and so turns every Dependabot PR red for an unrelated reason --
@@ -249,7 +263,7 @@ jobs:
     # take effect until the branch is regenerated. Pinned, not latest.
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
       - name: gitleaks (full history)
